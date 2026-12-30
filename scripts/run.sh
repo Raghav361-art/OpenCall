@@ -10,10 +10,7 @@ if [ ! -f ".env" ]; then
   cp .env.example .env
 fi
 
-set -a
-# shellcheck disable=SC1091
-source .env
-set +a
+# opencall.server parses .env safely without shell execution (via config.load_env).
 
 PYTHON_BIN=".venv/bin/python"
 if [ ! -x "$PYTHON_BIN" ]; then

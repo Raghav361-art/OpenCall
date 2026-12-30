@@ -5,6 +5,7 @@ tgcall/
 data/
 models/
 logs/
+opencall-rs/
 *.session
 *.session-journal
 *.log

@@ -336,6 +336,15 @@ async def run_live_call(
         return await _run_with_groq(managed_groq)
 
 
+def _flush_stdio() -> None:
+    """Flush stdout/stderr before bypassing C++ exit destructors."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+
+
 def main() -> int:
     load_env()
     if len(sys.argv) < 2:
@@ -345,9 +354,25 @@ def main() -> int:
     greeting = " ".join(sys.argv[2:]).strip()
     settings = Settings.from_env()
     settings.ensure_dirs()
-    status = asyncio.run(run_live_call(target, greeting, settings))
-    return 0 if status in ("completed", "declined", "busy", "no_answer", "stopped") else 1
+    try:
+        status = asyncio.run(run_live_call(target, greeting, settings))
+        return 0 if status in ("completed", "declined", "busy", "no_answer", "stopped") else 1
+    except KeyboardInterrupt:
+        return 130
+    except Exception as exc:
+        safe = redact_secrets(f"{type(exc).__name__}: {exc}", known_env_secrets())
+        print(f"ERROR: {safe}", file=sys.stderr)
+        emit_event("error", {"message": safe})
+        return 1
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    exit_code = main()
+    _flush_stdio()
+    # Workaround for ntgcalls C++ static destructors calling abort() during
+    # __cxa_finalize on macOS exit() when PyTgCalls callbacks are registered.
+    # This only runs in the call_worker subprocess; server.py and tests never
+    # call os._exit().
+    if "ntgcalls" in sys.modules:
+        os._exit(exit_code)
+    raise SystemExit(exit_code)
