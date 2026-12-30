@@ -1,0 +1,46 @@
+# Local prototype backup (untouched)
+tgcall/
+
+# Runtime data, sessions, logs, and user files
+data/
+models/
+logs/
+docs/
+*.session
+*.session-journal
+*.log
+calls.log
+tools.json
+messages.txt
+schedule.txt
+*.onnx
+*.bin
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Node / frontend
+web/node_modules/
+web/dist/
+node_modules/
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
